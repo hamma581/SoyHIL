@@ -1,10 +1,16 @@
+# Versions used for the paper (Kaggle, NVIDIA Tesla T4)
+# Classification + incremental learning
 tensorflow==2.21.0
 keras==3.13.2
-torch==2.11.*
-ultralytics==8.4.220
 numpy
 pandas
 scikit-learn
-pillow
-imagehash
+scipy
 matplotlib
+Pillow
+ImageHash
+PyWavelets
+tqdm
+# Detection (a separate environment is fine)
+torch==2.11.*
+ultralytics==8.4.220

@@ -1,71 +1,88 @@
-# SoyHIL: Leakage-Free Benchmarking and Class-Incremental Learning for Soybean Leaf and Seed Disease Recognition
+# SoyHIL: leakage-free soybean disease benchmark, class-incremental learning and YOLO localization
 
-Code, split files and trained weights for the paper
-"Leakage-Free Benchmarking and Class-Incremental Learning for Soybean Leaf and Seed Disease Recognition with Lightweight YOLO Localization"
-(S. H. Hassan, M. S. A. Shah, M. A. Shirazi, M. Y. Kim).
+Code and split files for the paper
 
-## What is in this repository
+> S. H. Hassan, M. S. A. Shah, M. A. Shirazi, M. Y. Kim, "Leakage-Free Benchmarking and Class-Incremental Learning for Soybean Leaf and Seed Disease Recognition with Lightweight YOLO Localization" (under review).
 
-| Folder | Contents |
+The most important part of this repository is `splits/`. Use it to train and test on exactly our leakage-free partitions. In these partitions, rotated copies, burst photographs and near-duplicates of one object always stay in the same partition.
+
+## Repository layout
+
+| Path | Contents |
 |---|---|
-| `grouping/` | Duplicate grouping: perceptual hashes under rotation/flip, MobileNetV2 embeddings and burst-time links. These are combined into photo groups (connected components). |
-| `splits/` | Group-aware train/validation/test split files for SLD, SSC and SLDD, the five group folds for SLDD, and the random image-level splits used in the leakage experiment. |
-| `classification/` | Training of the CNN baselines and EfficientNet-B0 on the group splits (TensorFlow 2.21, Keras 3.13). |
-| `incremental/` | Class-incremental learning SLD → SSC → SLDD: fine-tuning, exemplar replay, LwF, EWC and joint training. |
-| `detection/` | Label fixing and selection scripts for the SLD boxes, the YOLO training scripts (`train_det2.py`: model comparison; `train_det3.py`: learning curve) and the timing script. |
-| `results/` | JSON result files behind every table and figure. |
-| `weights/` | Trained weights, also on Zenodo. |
+| `splits/` | Group-aware train/val/test split of SLD, SSC and SLDD. Each row gives the original image (`orig_path`, relative to the dataset folder), its class, the cached copy used for training (`path`) and its photo group (`group`). `*_conflicts.csv` lists photo groups that appear in two class folders; these were removed. `*_split_report.json` gives class counts and the split seed. |
+| `config.py` | Paths, grouping thresholds per dataset (paper Table III), seeds and settings. |
+| `01_prepare_splits.py` | Duplicate grouping (perceptual hashes under rotation/flip, MobileNetV2 embeddings, burst time) and group-aware splitting. Writes `splits/` and `cache/`. |
+| `build_cache_from_splits.py` | Rebuilds `cache/` from the released split files, without re-running the grouping. |
+| `08_make_cv_folds.py` | Five group folds for SLDD. |
+| `09_random_split.py` | Random image-level splits and the leak rate, for the leakage experiment (paper Table IV). |
+| `02_train_classifier.py`, `models.py` | CNN baselines, EfficientNet-B0 and the EfficientNet-B0 + Transformer variants. |
+| `03_incremental.py` | Class-incremental learning SLD → SSC → SLDD: fine-tuning, exemplar replay, LwF, EWC and joint training. |
+| `run_all.py` | Runs all classification and incremental experiments in order. Finished runs are skipped. |
+| `04_detection.py` | YOLO dataset checks, photo-level split and training of YOLOv8-n/v10-n/11-n/12-n. |
+| `06_select_for_annotation.py`, `11_select_more_train.py` | Selection of the SLD images for box annotation (rounds 1 and 2; one image per photo group, partition kept). |
+| `detection/dataset_labels.zip` | **Our bounding boxes** (unpacked to `detection/dataset/` by `restore_images.py`) in YOLO format: 773 SLD images, 605 / 84 / 84 (train / val / test), 2,498 / 512 / 278 boxes; classes 0 = Caterpillar, 1 = Diabrotica speciosa; healthy images have empty label files. Each partition is the photo-group partition of the classifier, so detection is leakage-free too. |
+| `detection/restore_images.py` | Copies the matching SLD photographs next to the labels (the images are not redistributed). |
+| `detection/train_det2.py`, `detection/train_det3.py` | Detector comparison (paper Tables VIII–IX) and learning curve (Fig. 4). |
+| `docs/annotation_protocol.md` | How the boxes were drawn in Roboflow. |
+| `05_make_figures_tables.py` | Figures and table rows from `results/`. |
+| `results/detection/` | Raw results behind paper Tables VIII–IX and Fig. 4 (605 training images, three seeds). |
+| `figures/make_fig4.py` | Draws Fig. 4 from `results/detection/learning_curve_605.json`. |
 
 ## Datasets
 
-The images are not redistributed. Download them from their original sources:
+The images are not redistributed. Download them from their original sources (see the paper's references):
 
-- SLD: Soybean Leaf Disease dataset [44]
-- SSC: Soybean Seed Classification dataset [6]
-- SLDD: Indian soybean single-leaf disease dataset [7], [45]
+- **SLD**: Soybean Leaf Disease dataset (Caterpillar, Diabrotica speciosa, Healthy)
+- **SSC**: Soybean Seed Classification dataset (five seed conditions)
+- **SLDD**: Indian soybean single-leaf disease dataset (folders `5.root_images` and `Leaf Images All (Raw)` excluded)
 
-Then place them as described in `splits/README.md`. The split files list image file names only.
+Put them in one folder (here called `THESIS_ROOT`) with the layout given at the top of `config.py`. Then point the code to it:
 
-Our bounding boxes for 773 SLD images are released in YOLO format in `detection/labels/`. The boxes come from two annotation rounds and one annotator, and each image keeps the partition of its photo group: 605 training, 84 validation and 84 test images.
+```bash
+export SOY_THESIS_ROOT=/path/to/THESIS_ROOT      # Windows: set SOY_THESIS_ROOT=D:\path\to\THESIS_ROOT
+```
 
-## Environment
+If the variable is not set, the code looks in the folder that contains this repository.
 
-- Classification and incremental learning: Python 3.13, TensorFlow 2.21.0, Keras 3.13.2
-- Detection: PyTorch 2.11, Ultralytics 8.4.220
-- All runs: Kaggle, NVIDIA Tesla T4 (16 GB)
+## Quick start
 
 ```bash
 pip install -r requirements.txt
+python 00_check_setup.py                  # checks libraries, GPU and dataset paths
+python build_cache_from_splits.py         # our exact splits -> cache/ (resized copies, 256 px)
+
+# classification on the clean split (EfficientNet-B0, 5 seeds)
+python 02_train_classifier.py --dataset SLD --arch EfficientNetB0 --seeds 0 1 2 3 4
+
+# class-incremental learning with replay (M = 500, lambda = 1), 3 seeds
+python 03_incremental.py --strategy replay --memory 500 --lam 1
+
+# everything (classification, baselines, incremental)
+python run_all.py
 ```
 
-## Reproducing the main results
+Detection:
 
 ```bash
-# 1. photo groups and group-aware splits
-python grouping/build_groups.py --dataset SLD
-# 2. classification on the clean split
-python classification/train.py --dataset SLD --model EfficientNetB0 --seeds 0 1 2 3 4
-# 3. class-incremental learning (replay, M = 500, lambda = 1)
-python incremental/run.py --strategy replay --M 500 --lam 1 --seeds 0 1 2
-# 4. detection: four YOLO nano models, three seeds
-python detection/train_det2.py --data data.yaml --configs YOLOv12n:640 YOLO11n:640 YOLOv10n:640 YOLOv8n:640 --seeds 0 1 2
-# 5. detection learning curve
-python detection/train_det3.py --data data.yaml --fractions 0.16 0.32 0.48 0.64 0.80 1.0 --seeds 0 1 2
+python detection/restore_images.py        # unpack labels + SLD photos -> detection/dataset/
+cd detection
+python train_det2.py --data dataset/data.yaml --configs YOLO11n:640 YOLOv12n:640 YOLOv10n:640 YOLOv8n:640 --seeds 0 1 2
+python train_det3.py --data dataset/data.yaml --fractions 0.16 0.32 0.48 0.64 0.80 1.0 --seeds 0 1 2
 ```
 
-Each script writes a JSON file to `results/`. The test partition is evaluated once per run and is never used for model selection.
+To redo the grouping from scratch instead of using our split files, run `python 01_prepare_splits.py`.
 
-## Citation
+Rules followed by every script: augmentation only on training batches, model selection on validation, and the test partition evaluated once per run.
 
-```bibtex
-@article{hassan_soyhil,
-  title   = {Leakage-Free Benchmarking and Class-Incremental Learning for Soybean Leaf and Seed Disease Recognition with Lightweight YOLO Localization},
-  author  = {Hassan, Syed Hammad and Shah, Muhammad Soleman Ali and Shirazi, Muhammad Ayaz and Kim, Min Young},
-  journal = {under review},
-  year    = {2026}
-}
-```
+## Environment used for the paper
+
+Kaggle, NVIDIA Tesla T4 (16 GB). TensorFlow 2.21.0, Keras 3.13.2, Python 3.13 for classification and incremental learning. PyTorch 2.11 and Ultralytics 8.4.220 for detection.
 
 ## License
 
-Code: MIT. Our bounding-box annotations: CC BY 4.0. The images keep the licenses of their original datasets.
+Code: MIT (see `LICENSE`). The images keep the licenses of their original datasets.
+
+## Citation
+
+See `CITATION.cff`. Please cite the paper if you use the splits or the code.

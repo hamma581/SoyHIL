@@ -1,15 +1,19 @@
-# images are not redistributed
+# images and cached copies are not redistributed
+cache/
+/data/
+/dataset/
+det_split/
+runs/
 *.jpg
 *.jpeg
 *.png
 !figures/*.png
-data/
-datasets/
-runs/
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-# large weights go to Zenodo, not git
+# large weights go to Zenodo
 *.pt
 *.h5
 *.keras
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+_quick_test/
