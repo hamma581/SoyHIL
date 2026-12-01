@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use these splits or code, please cite the paper."
+title: "SoyHIL: Leakage-Free Benchmarking and Class-Incremental Learning for Soybean Leaf and Seed Disease Recognition"
+authors:
+  - family-names: Hassan
+    given-names: Syed Hammad
+  - family-names: Shah
+    given-names: Muhammad Soleman Ali
+  - family-names: Shirazi
+    given-names: Muhammad Ayaz
+  - family-names: Kim
+    given-names: Min Young
+license: MIT
+version: "1.0"
+date-released: "2026-12-01"

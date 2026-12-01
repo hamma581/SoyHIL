@@ -1,0 +1,15 @@
+# images are not redistributed
+*.jpg
+*.jpeg
+*.png
+!figures/*.png
+data/
+datasets/
+runs/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# large weights go to Zenodo, not git
+*.pt
+*.h5
+*.keras
