@@ -1,0 +1,39 @@
+{
+  "dataset": "SSC",
+  "source_folder": "<THESIS_ROOT>/dataset/Soybean Seeds/Soybean Seeds",
+  "classes": [
+    "Broken soybeans",
+    "Immature soybeans",
+    "Intact soybeans",
+    "Skin-damaged soybeans",
+    "Spotted soybeans"
+  ],
+  "excluded": [
+    "Part of the original soybean images"
+  ],
+  "total_images": 5491,
+  "unique_groups": 5134,
+  "per_split": {
+    "train": {
+      "Broken soybeans": 715,
+      "Immature soybeans": 798,
+      "Intact soybeans": 845,
+      "Skin-damaged soybeans": 809,
+      "Spotted soybeans": 755
+    },
+    "val": {
+      "Broken soybeans": 143,
+      "Immature soybeans": 157,
+      "Intact soybeans": 169,
+      "Skin-damaged soybeans": 160,
+      "Spotted soybeans": 150
+    },
+    "test": {
+      "Broken soybeans": 143,
+      "Immature soybeans": 161,
+      "Intact soybeans": 177,
+      "Skin-damaged soybeans": 157,
+      "Spotted soybeans": 152
+    }
+  }
+}

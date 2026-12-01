@@ -1,0 +1,41 @@
+{
+  "dataset": "SLDD",
+  "source_folder": "<THESIS_ROOT>/dataset/An indian soybean leaf dataset/Single_Healthy_leaf",
+  "split_seed": 103,
+  "classes": [
+    "1.Healthy",
+    "2.Vein Necrosis",
+    "3.Dry_leaf",
+    "4.Septoria_Brown_Spot",
+    "6.Bacterial leaf Blight"
+  ],
+  "excluded": [
+    "5.root_images",
+    "Leaf Images All (Raw)"
+  ],
+  "total_images": 1030,
+  "unique_groups": 155,
+  "per_split": {
+    "train": {
+      "1.Healthy": 182,
+      "2.Vein Necrosis": 72,
+      "3.Dry_leaf": 144,
+      "4.Septoria_Brown_Spot": 184,
+      "6.Bacterial leaf Blight": 142
+    },
+    "val": {
+      "1.Healthy": 49,
+      "2.Vein Necrosis": 22,
+      "3.Dry_leaf": 28,
+      "4.Septoria_Brown_Spot": 30,
+      "6.Bacterial leaf Blight": 45
+    },
+    "test": {
+      "1.Healthy": 28,
+      "2.Vein Necrosis": 10,
+      "3.Dry_leaf": 27,
+      "4.Septoria_Brown_Spot": 28,
+      "6.Bacterial leaf Blight": 39
+    }
+  }
+}

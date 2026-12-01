@@ -1,0 +1,29 @@
+{
+  "dataset": "SLD",
+  "source_folder": "<THESIS_ROOT>/dataset/soybean leaf disease dataset/soybean.leaf.dataset",
+  "classes": [
+    "Caterpillar",
+    "Diabrotica speciosa",
+    "Healthy"
+  ],
+  "excluded": [],
+  "total_images": 6382,
+  "unique_groups": 3211,
+  "per_split": {
+    "train": {
+      "Caterpillar": 2329,
+      "Diabrotica speciosa": 1571,
+      "Healthy": 639
+    },
+    "val": {
+      "Caterpillar": 499,
+      "Diabrotica speciosa": 318,
+      "Healthy": 116
+    },
+    "test": {
+      "Caterpillar": 469,
+      "Diabrotica speciosa": 308,
+      "Healthy": 133
+    }
+  }
+}
